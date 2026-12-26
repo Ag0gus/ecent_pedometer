@@ -41,6 +41,7 @@ import ru.shagometr.app.tracking.TrackingController;
 import ru.shagometr.app.util.BatteryUtils;
 import ru.shagometr.app.util.Formatters;
 import ru.shagometr.app.util.Permissions;
+import ru.shagometr.app.widget.WidgetUpdater;
 
 public class MainActivity extends AppCompatActivity {
     private AppDatabase db;
@@ -511,6 +512,7 @@ public class MainActivity extends AppCompatActivity {
         }
         uiHandler.removeCallbacks(refreshRunnable);
         uiHandler.post(refreshRunnable);
+        WidgetUpdater.requestUpdate(this);
     }
 
     @Override

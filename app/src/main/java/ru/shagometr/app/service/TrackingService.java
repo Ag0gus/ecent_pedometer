@@ -52,6 +52,7 @@ import ru.shagometr.app.util.BatteryUtils;
 import ru.shagometr.app.util.Formatters;
 import ru.shagometr.app.util.Permissions;
 import ru.shagometr.app.util.RetentionCleaner;
+import ru.shagometr.app.widget.WidgetUpdater;
 
 /**
  * Foreground-сервис, который:
@@ -533,6 +534,7 @@ public class TrackingService extends Service {
                         todayStepsForNotification = total;
                         updateNotification();
                     });
+                    WidgetUpdater.requestUpdateIfScreenOn(TrackingService.this);
                 } catch (RuntimeException e) {
                     Log.e(TAG, "Не удалось записать поминутные шаги", e);
                 }

@@ -80,6 +80,7 @@ public class ActivitySmokeTest {
         assertNotNull(activity.findViewById(R.id.swAutoStop));
         assertNotNull(activity.findViewById(R.id.spExportPeriod));
         assertNotNull(activity.findViewById(R.id.btnExportGpx));
+        assertNotNull(activity.findViewById(R.id.btnAddWidget));
         controller.pause().stop().destroy();
     }
 }

@@ -59,6 +59,7 @@ import ru.shagometr.app.tracking.TrackingController;
 import ru.shagometr.app.util.Formatters;
 import ru.shagometr.app.util.Permissions;
 import ru.shagometr.app.util.RetentionCleaner;
+import ru.shagometr.app.widget.WidgetUpdater;
 
 public class SettingsActivity extends AppCompatActivity {
     private static final String TAG = "SettingsActivity";
@@ -192,6 +193,7 @@ public class SettingsActivity extends AppCompatActivity {
         btnExportGpx.setOnClickListener(v -> startExport(false));
         btnBatteryOptimization.setOnClickListener(v -> openBatteryOptimizationSettings());
         btnAutostart.setOnClickListener(v -> openAutostartSettings());
+        findViewById(R.id.btnAddWidget).setOnClickListener(v -> WidgetUpdater.requestPinWidget(this));
     }
 
     // ---------------------------------------------------------------------
@@ -262,6 +264,7 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         refreshUi();
+        WidgetUpdater.requestUpdate(this);
     }
 
     @Override
@@ -326,6 +329,7 @@ public class SettingsActivity extends AppCompatActivity {
             dialog.dismiss();
             Toast.makeText(this, R.string.goal_saved, Toast.LENGTH_SHORT).show();
             refreshUi();
+            WidgetUpdater.requestUpdate(this);
         }));
         dialog.show();
     }
