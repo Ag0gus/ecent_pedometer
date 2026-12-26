@@ -6,6 +6,7 @@
     <string name="navigate_back">Назад</string>
 
     <string name="period_hour">Час</string>
+    <string name="period_three_hours">3 часа</string>
     <string name="period_day">День</string>
     <string name="period_week">Неделя</string>
     <string name="period_month">Месяц</string>
@@ -66,11 +67,13 @@
     <string name="stats_total_label">ВСЕГО ШАГОВ</string>
     <string name="stats_avg_minute">Среднее: %1$s шагов/мин</string>
     <string name="chart_title_hour">По минутам</string>
+    <string name="chart_title_three_hours">По минутам</string>
     <string name="chart_title_day">По часам</string>
     <string name="chart_title_week">По дням недели</string>
     <string name="chart_title_month">По дням месяца</string>
     <string name="chart_title_year">По месяцам</string>
     <string name="chart_title_custom">Динамика</string>
+    <string name="three_hours_chart_hint">Каждая точка — шаги за минуту. Разрыв линии — в эту минуту шагов не было.</string>
     <string name="stats_chart_empty">Пока нет данных за этот период</string>
     <string name="stats_avg_day">Среднее в день</string>
     <string name="stats_best_day">Лучший день</string>
@@ -149,5 +152,5 @@
     <string name="export_error">Не удалось сохранить файл: %1$s</string>
 
     <string name="about_title">О приложении</string>
-    <string name="about_text">Шагометр 1.0\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
+    <string name="about_text">Шагометр 1.1\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
 </resources>

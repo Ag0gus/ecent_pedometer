@@ -1,6 +1,7 @@
 package ru.shagometr.app.ui;
 
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -37,6 +38,14 @@ public class ActivitySmokeTest {
         assertNotNull(activity.findViewById(R.id.ddInterval));
         assertNotNull(activity.findViewById(R.id.tvStepsToday));
         assertTrue(activity.findViewById(R.id.swTracking) instanceof com.google.android.material.materialswitch.MaterialSwitch);
+        com.google.android.material.textfield.MaterialAutoCompleteTextView dd =
+                activity.findViewById(R.id.ddInterval);
+        assertNotNull(dd.getAdapter());
+        assertEquals(7, dd.getAdapter().getCount());
+        assertEquals("1 минута", dd.getAdapter().getItem(0));
+        assertEquals("5 минут", dd.getAdapter().getItem(1));
+        assertEquals("10 минут", dd.getAdapter().getItem(2));
+        assertEquals("30 минут", dd.getAdapter().getItem(6));
         controller.pause().stop().destroy();
     }
 
@@ -46,6 +55,8 @@ public class ActivitySmokeTest {
         StatsActivity activity = controller.get();
         assertNotNull(activity.findViewById(R.id.chipGroup));
         assertNotNull(activity.findViewById(R.id.chartView));
+        assertNotNull(activity.findViewById(R.id.lineChartView));
+        assertNotNull(activity.findViewById(R.id.chipThreeHours));
         assertNotNull(activity.findViewById(R.id.tvTotal));
         controller.pause().stop().destroy();
     }

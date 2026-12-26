@@ -42,6 +42,7 @@ public class StatsActivity extends AppCompatActivity {
     private MaterialToolbar toolbar;
     private ChipGroup chipGroup;
     private Chip chipHour;
+    private Chip chipThreeHours;
     private Chip chipDay;
     private Chip chipWeek;
     private Chip chipMonth;
@@ -53,7 +54,9 @@ public class StatsActivity extends AppCompatActivity {
     private TextView tvAvgMinute;
     private TextView tvChartTitle;
     private BarChartView chartView;
+    private LineChartView lineChartView;
     private TextView tvChartEmpty;
+    private TextView tvChartHint;
     private LinearLayout detailsContainer;
 
     private PeriodType currentType = PeriodType.DAY;
@@ -101,6 +104,7 @@ public class StatsActivity extends AppCompatActivity {
         toolbar = findViewById(R.id.toolbarStats);
         chipGroup = findViewById(R.id.chipGroup);
         chipHour = findViewById(R.id.chipHour);
+        chipThreeHours = findViewById(R.id.chipThreeHours);
         chipDay = findViewById(R.id.chipDay);
         chipWeek = findViewById(R.id.chipWeek);
         chipMonth = findViewById(R.id.chipMonth);
@@ -112,7 +116,9 @@ public class StatsActivity extends AppCompatActivity {
         tvAvgMinute = findViewById(R.id.tvAvgMinute);
         tvChartTitle = findViewById(R.id.tvChartTitle);
         chartView = findViewById(R.id.chartView);
+        lineChartView = findViewById(R.id.lineChartView);
         tvChartEmpty = findViewById(R.id.tvChartEmpty);
+        tvChartHint = findViewById(R.id.tvChartHint);
         detailsContainer = findViewById(R.id.detailsContainer);
     }
 
@@ -141,6 +147,9 @@ public class StatsActivity extends AppCompatActivity {
         if (id == R.id.chipHour) {
             return PeriodType.HOUR;
         }
+        if (id == R.id.chipThreeHours) {
+            return PeriodType.THREE_HOURS;
+        }
         if (id == R.id.chipDay) {
             return PeriodType.DAY;
         }
@@ -163,6 +172,8 @@ public class StatsActivity extends AppCompatActivity {
         switch (type) {
             case HOUR:
                 return R.id.chipHour;
+            case THREE_HOURS:
+                return R.id.chipThreeHours;
             case WEEK:
                 return R.id.chipWeek;
             case MONTH:
@@ -293,14 +304,22 @@ public class StatsActivity extends AppCompatActivity {
         tvChartTitle.setText(chartTitleRes(s.type));
 
         boolean empty = s.totalSteps == 0 && s.recordedMs == 0;
-        chartView.setVisibility(empty ? View.GONE : View.VISIBLE);
+        boolean rollingShort = s.type == PeriodType.HOUR || s.type == PeriodType.THREE_HOURS;
+        boolean lineMode = s.type == PeriodType.THREE_HOURS;
+        chartView.setVisibility(!empty && !lineMode ? View.VISIBLE : View.GONE);
+        lineChartView.setVisibility(!empty && lineMode ? View.VISIBLE : View.GONE);
         tvChartEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        tvChartHint.setVisibility(!empty && lineMode ? View.VISIBLE : View.GONE);
         if (!empty) {
-            chartView.setData(s.chartValues, s.chartLabels);
+            if (lineMode) {
+                lineChartView.setData(s.chartValues, s.chartLabels);
+            } else {
+                chartView.setData(s.chartValues, s.chartLabels);
+            }
         }
 
         List<String[]> rows = new ArrayList<>();
-        if (s.type != PeriodType.HOUR) {
+        if (!rollingShort) {
             rows.add(new String[]{getString(R.string.stats_avg_day), Formatters.oneDecimal(s.avgPerDay)});
             if (s.bestDay != null && s.bestDaySteps > 0) {
                 rows.add(new String[]{getString(R.string.stats_best_day),
@@ -311,7 +330,7 @@ public class StatsActivity extends AppCompatActivity {
         rows.add(new String[]{getString(R.string.stats_max_minute), Formatters.formatSteps(s.maxMinuteSteps)});
         rows.add(new String[]{getString(R.string.stats_recorded_time),
                 getString(R.string.stats_minutes_value, Formatters.oneDecimal(s.recordedMs / 60_000.0))});
-        if (s.type != PeriodType.HOUR) {
+        if (!rollingShort) {
             rows.add(new String[]{getString(R.string.stats_days_with_data),
                     getString(R.string.stats_days_value, s.dataDays, s.calendarDays)});
             rows.add(new String[]{getString(R.string.stats_goal_days), String.valueOf(s.goalDays)});
@@ -331,6 +350,8 @@ public class StatsActivity extends AppCompatActivity {
         switch (type) {
             case HOUR:
                 return R.string.chart_title_hour;
+            case THREE_HOURS:
+                return R.string.chart_title_three_hours;
             case WEEK:
                 return R.string.chart_title_week;
             case MONTH:

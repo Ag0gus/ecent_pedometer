@@ -97,6 +97,39 @@ public class StatsRepositoryTest {
     }
 
     @Test
+    public void threeHoursUsesRollingWindowWithMinuteGaps() {
+        StatsSnapshot s = repository.load(PeriodType.THREE_HOURS, null, null, now, 500);
+        assertEquals(827, s.totalSteps);
+        assertEquals(180_000, s.recordedMs);
+        assertEquals(827 / 3.0, s.avgPerMinute, 0.0001);
+        assertEquals(777, s.maxMinuteSteps);
+        assertEquals(180, s.chartValues.size());
+        assertEquals(180, s.chartLabels.size());
+        assertEquals("10:05", s.chartLabels.get(0));
+        assertEquals("10:35", s.chartLabels.get(30));
+        long sum = 0;
+        int positiveBuckets = 0;
+        for (long value : s.chartValues) {
+            sum += value;
+            if (value > 0) {
+                positiveBuckets++;
+            }
+        }
+        assertEquals(827, sum);
+        assertEquals(3, positiveBuckets);
+        // Минуты с шагами: 12:04, 13:00, 13:01. Между ними — разрывы (нули).
+        assertEquals(777L, (long) s.chartValues.get(118));
+        assertEquals(0L, (long) s.chartValues.get(119));
+        assertEquals(0L, (long) s.chartValues.get(173));
+        assertEquals(20L, (long) s.chartValues.get(174));
+        assertEquals(30L, (long) s.chartValues.get(175));
+        assertEquals(0L, (long) s.chartValues.get(176));
+        assertEquals("Последние 3 часа · 10:05–13:05", s.rangeLabel);
+        assertEquals(1, s.calendarDays);
+        assertEquals(0, s.dataDays);
+    }
+
+    @Test
     public void dayUsesDailyAggregateAndHourlyChart() {
         StatsSnapshot s = repository.load(PeriodType.DAY, null, null, now, 500);
         assertEquals(977, s.totalSteps);

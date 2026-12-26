@@ -8,6 +8,8 @@ import android.view.View;
 
 import androidx.test.core.app.ApplicationProvider;
 
+import com.google.android.material.chip.ChipGroup;
+
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -25,12 +27,14 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 
+import ru.shagometr.app.R;
 import ru.shagometr.app.Settings;
 import ru.shagometr.app.data.AppDatabase;
 
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
+@Config(sdk = 34, qualifiers = "w393dp-h891dp-440dpi")
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @SQLiteMode(SQLiteMode.Mode.NATIVE)
 public class ScreenshotRenderTest {
@@ -42,11 +46,15 @@ public class ScreenshotRenderTest {
         context = ApplicationProvider.getApplicationContext();
         context.getSharedPreferences("shagometr_prefs", Context.MODE_PRIVATE).edit().clear().commit();
         db = AppDatabase.get(context);
+        clearTables();
+        seed();
+    }
+
+    private void clearTables() {
         android.database.sqlite.SQLiteDatabase sql = db.getWritableDatabase();
         sql.delete("step_records", null, null);
         sql.delete("daily_stats", null, null);
         sql.delete("location_points", null, null);
-        seed();
     }
 
     private void add(LocalDate day, int hour, int minute, long steps) {
@@ -69,6 +77,37 @@ public class ScreenshotRenderTest {
                 long steps = (highDay ? 185 : 60) + ((i * 13 + day * 17) % 61);
                 add(d, hour, minute, steps);
             }
+        }
+    }
+
+    /**
+     * Демо-лента для графика «3 часа»: четыре отрезка по минутам с шагами,
+     * между ними — минуты с нулём шагов (линия должна прерваться).
+     */
+    private void seedThreeHourTrail() {
+        clearTables();
+        ZonedDateTime now = ZonedDateTime.now(ZoneId.systemDefault());
+        int[] segmentStarts = {9, 68, 114, 154};
+        int[] segmentEnds = {55, 101, 143, 170};
+        double[] centers = {78, 100, 70, 88};
+        double[] amplitudes = {52, 58, 45, 50};
+        for (int i = 1; i <= 178; i++) {
+            long steps = 0L;
+            for (int seg = 0; seg < segmentStarts.length; seg++) {
+                if (i >= segmentStarts[seg] && i <= segmentEnds[seg]) {
+                    int len = segmentEnds[seg] - segmentStarts[seg] + 1;
+                    double phase = (seg % 2 == 0 ? 0.0 : Math.PI)
+                            + (i - segmentStarts[seg]) * 2.0 * Math.PI / (len * 0.72);
+                    steps = Math.round(centers[seg] + amplitudes[seg] * Math.sin(phase));
+                    if (steps < 6) {
+                        steps = 6;
+                    }
+                    break;
+                }
+            }
+            ZonedDateTime t = now.minusMinutes(180 - i);
+            db.insertStepRecord(t.toInstant().toEpochMilli(), steps, 60_000L,
+                    t.getOffset().getTotalSeconds() / 60, t.toLocalDate().toString());
         }
     }
 
@@ -137,6 +176,18 @@ public class ScreenshotRenderTest {
     public void renderStats() throws Exception {
         ActivityController<StatsActivity> controller = Robolectric.buildActivity(StatsActivity.class).setup();
         save(controller, "stats.png", 0);
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void renderStatsThreeHours() throws Exception {
+        seedThreeHourTrail();
+        ActivityController<StatsActivity> controller = Robolectric.buildActivity(StatsActivity.class).setup();
+        StatsActivity activity = controller.get();
+        ChipGroup group = activity.findViewById(R.id.chipGroup);
+        group.check(R.id.chipThreeHours);
+        idle(400);
+        save(controller, "stats_3h.png", 0);
         controller.pause().stop().destroy();
     }
 

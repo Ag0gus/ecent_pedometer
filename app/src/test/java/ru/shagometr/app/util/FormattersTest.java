@@ -57,6 +57,9 @@ public class FormattersTest {
         assertEquals("Последние 60 минут · 12:05–13:05",
                 Formatters.periodTitle(PeriodType.HOUR, now.toLocalDate(), now.toLocalDate(),
                         now.toLocalDate(), start, end, zone));
+        assertEquals("Последние 3 часа · 10:05–13:05",
+                Formatters.periodTitle(PeriodType.THREE_HOURS, now.toLocalDate(), now.toLocalDate(),
+                        now.toLocalDate(), end - 3 * 3_600_000L, end, zone));
         assertEquals("Сегодня, 26 декабря 2026",
                 Formatters.periodTitle(PeriodType.DAY, now.toLocalDate(), now.toLocalDate(),
                         now.toLocalDate(), start, end, zone));

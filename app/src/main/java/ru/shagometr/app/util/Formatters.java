@@ -148,6 +148,8 @@ public final class Formatters {
         switch (type) {
             case HOUR:
                 return "Последние 60 минут · " + clockTime(hourStartMs, zone) + "–" + clockTime(hourEndMs, zone);
+            case THREE_HOURS:
+                return "Последние 3 часа · " + clockTime(hourStartMs, zone) + "–" + clockTime(hourEndMs, zone);
             case DAY:
                 return (from.equals(today) ? "Сегодня, " : "") + dayMonthYear(from);
             case WEEK:

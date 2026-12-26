@@ -26,6 +26,7 @@ import com.google.android.material.radiobutton.MaterialRadioButton;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -132,16 +133,17 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupIntervalDropdown() {
-        String[] items = new String[30];
-        for (int i = 1; i <= 30; i++) {
-            items[i - 1] = Formatters.intervalItem(i);
+        List<String> items = new ArrayList<>();
+        for (int minutes : Settings.LOCATION_INTERVAL_OPTIONS) {
+            items.add(Formatters.intervalItem(minutes));
         }
-        ddInterval.setSimpleItems(items);
+        ddInterval.setAdapter(new NoFilterArrayAdapter(this, R.layout.item_dropdown, items));
+        ddInterval.setThreshold(0);
         ddInterval.setOnItemClickListener((parent, view, position, id) -> {
-            if (position < 0 || position >= 30) {
+            if (position < 0 || position >= Settings.LOCATION_INTERVAL_OPTIONS.length) {
                 return;
             }
-            int minutes = position + 1;
+            int minutes = Settings.LOCATION_INTERVAL_OPTIONS[position];
             if (Settings.getLocationIntervalMin(this) != minutes) {
                 Settings.setLocationIntervalMin(this, minutes);
                 TrackingController.refreshService(this);

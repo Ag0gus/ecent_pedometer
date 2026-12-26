@@ -26,9 +26,9 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingStart="20dp"
+            android:paddingStart="16dp"
             android:paddingTop="4dp"
-            android:paddingEnd="20dp"
+            android:paddingEnd="16dp"
             android:paddingBottom="28dp">
 
             <com.google.android.material.chip.ChipGroup
@@ -37,7 +37,9 @@
                 android:layout_height="wrap_content"
                 app:selectionRequired="true"
                 app:singleLine="false"
-                app:singleSelection="true">
+                app:singleSelection="true"
+                app:chipSpacingHorizontal="4dp"
+                app:chipSpacingVertical="4dp">
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipHour"
@@ -45,6 +47,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/period_hour" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipThreeHours"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/period_three_hours" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chipDay"
@@ -174,6 +183,13 @@
                         android:layout_height="200dp"
                         android:layout_marginTop="8dp" />
 
+                    <ru.shagometr.app.ui.LineChartView
+                        android:id="@+id/lineChartView"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                        android:layout_marginTop="8dp"
+                        android:visibility="gone" />
+
                     <TextView
                         android:id="@+id/tvChartEmpty"
                         android:layout_width="match_parent"
@@ -184,6 +200,17 @@
                         android:text="@string/stats_chart_empty"
                         android:textColor="@color/text_secondary"
                         android:textSize="14sp"
+                        android:visibility="gone" />
+
+                    <TextView
+                        android:id="@+id/tvChartHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:lineSpacingExtra="2dp"
+                        android:text="@string/three_hours_chart_hint"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp"
                         android:visibility="gone" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>

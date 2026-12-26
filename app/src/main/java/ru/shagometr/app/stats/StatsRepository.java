@@ -23,11 +23,14 @@ import ru.shagometr.app.util.Formatters;
 
 /**
  * Считает статистику за выбранный период по локальной базе.
- * Для часа используются сырые поминутные записи, для остальных периодов — дневные агрегаты.
+ * Для «Часа» и «3 часов» используются сырые поминутные записи, для остальных периодов — дневные агрегаты.
  */
 public final class StatsRepository {
     private static final DateTimeFormatter HOUR_LABEL = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT);
     private static final int MAX_DAILY_BARS = 45;
+    private static final long MINUTE_MS = 60_000L;
+    private static final int HOUR_BUCKETS = 60;
+    private static final int THREE_HOURS_BUCKETS = 180;
 
     private final AppDatabase db;
 
@@ -41,15 +44,24 @@ public final class StatsRepository {
         LocalDate today = now.toLocalDate();
         LocalDate from;
         LocalDate to;
-        long hourStart = 0L;
-        long hourEnd = 0L;
+        long windowStart = 0L;
+        long windowEnd = 0L;
+        int bucketCount = 0;
 
         switch (type) {
             case HOUR:
                 from = today;
                 to = today;
-                hourEnd = now.toInstant().toEpochMilli();
-                hourStart = hourEnd - 3_600_000L;
+                windowEnd = now.toInstant().toEpochMilli();
+                windowStart = windowEnd - HOUR_BUCKETS * MINUTE_MS;
+                bucketCount = HOUR_BUCKETS;
+                break;
+            case THREE_HOURS:
+                from = today;
+                to = today;
+                windowEnd = now.toInstant().toEpochMilli();
+                windowStart = windowEnd - THREE_HOURS_BUCKETS * MINUTE_MS;
+                bucketCount = THREE_HOURS_BUCKETS;
                 break;
             case WEEK:
                 from = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
@@ -80,21 +92,21 @@ public final class StatsRepository {
                 break;
         }
 
-        String rangeLabel = Formatters.periodTitle(type, from, to, today, hourStart, hourEnd, zone);
+        String rangeLabel = Formatters.periodTitle(type, from, to, today, windowStart, windowEnd, zone);
 
-        if (type == PeriodType.HOUR) {
-            return loadHour(type, rangeLabel, from, to, hourStart, hourEnd, zone);
+        if (type == PeriodType.HOUR || type == PeriodType.THREE_HOURS) {
+            return loadRolling(type, rangeLabel, from, to, windowStart, windowEnd, zone, bucketCount);
         }
         return loadDaily(type, rangeLabel, from, to, goalSteps);
     }
 
-    private StatsSnapshot loadHour(PeriodType type, String rangeLabel, LocalDate from, LocalDate to,
-                                   long hourStart, long hourEnd, ZoneId zone) {
-        List<StepRecord> records = db.getStepRecordsBetween(hourStart, hourEnd);
+    private StatsSnapshot loadRolling(PeriodType type, String rangeLabel, LocalDate from, LocalDate to,
+                                      long windowStart, long windowEnd, ZoneId zone, int bucketCount) {
+        List<StepRecord> records = db.getStepRecordsBetween(windowStart, windowEnd);
         long total = 0L;
         long recorded = 0L;
         long maxMinute = 0L;
-        long[] buckets = new long[60];
+        long[] buckets = new long[bucketCount];
         for (StepRecord r : records) {
             total += r.steps;
             recorded += r.elapsedMs;
@@ -104,19 +116,19 @@ public final class StatsRepository {
                     maxMinute = normalized;
                 }
             }
-            int index = (int) Math.floor((r.timestampMs - hourStart) / 60_000.0);
+            int index = (int) Math.floor((r.timestampMs - windowStart) / (double) MINUTE_MS);
             if (index < 0) {
                 index = 0;
-            } else if (index > 59) {
-                index = 59;
+            } else if (index >= bucketCount) {
+                index = bucketCount - 1;
             }
             buckets[index] += r.steps;
         }
 
-        List<String> labels = new ArrayList<>(60);
-        List<Long> values = new ArrayList<>(60);
-        for (int i = 0; i < 60; i++) {
-            labels.add(Instant.ofEpochMilli(hourStart + i * 60_000L).atZone(zone).format(HOUR_LABEL));
+        List<String> labels = new ArrayList<>(bucketCount);
+        List<Long> values = new ArrayList<>(bucketCount);
+        for (int i = 0; i < bucketCount; i++) {
+            labels.add(Instant.ofEpochMilli(windowStart + i * MINUTE_MS).atZone(zone).format(HOUR_LABEL));
             values.add(buckets[i]);
         }
         double avgMinute = recorded > 0 ? total / (recorded / 60_000.0) : 0.0;

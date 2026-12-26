@@ -29,6 +29,8 @@ public final class Settings {
     public static final int DEFAULT_RETENTION_DAYS = 90;
     public static final int MIN_RETENTION_DAYS = 1;
     public static final int MAX_RETENTION_DAYS = 3650;
+    /** Допустимые значения выпадающего списка интервала геолокации (минуты). */
+    public static final int[] LOCATION_INTERVAL_OPTIONS = {1, 5, 10, 15, 20, 25, 30};
 
     private Settings() {
     }
@@ -78,12 +80,28 @@ public final class Settings {
 
     public static int getLocationIntervalMin(Context context) {
         int value = prefs(context).getInt(KEY_LOCATION_INTERVAL_MIN, DEFAULT_LOCATION_INTERVAL_MIN);
-        return Math.max(1, Math.min(30, value));
+        return normalizeLocationInterval(value);
     }
 
     public static void setLocationIntervalMin(Context context, int minutes) {
-        minutes = Math.max(1, Math.min(30, minutes));
-        prefs(context).edit().putInt(KEY_LOCATION_INTERVAL_MIN, minutes).apply();
+        prefs(context).edit().putInt(KEY_LOCATION_INTERVAL_MIN, normalizeLocationInterval(minutes)).apply();
+    }
+
+    /**
+     * Приводит значение к ближайшему из допустимых: 1, 5, 10, 15, 20, 25, 30 минут.
+     * Нужно на случай, если в старых настройках сохранилось другое число.
+     */
+    public static int normalizeLocationInterval(int minutes) {
+        int best = LOCATION_INTERVAL_OPTIONS[0];
+        int bestDistance = Integer.MAX_VALUE;
+        for (int option : LOCATION_INTERVAL_OPTIONS) {
+            int distance = Math.abs(option - minutes);
+            if (distance < bestDistance || (distance == bestDistance && option > best)) {
+                best = option;
+                bestDistance = distance;
+            }
+        }
+        return best;
     }
 
     public static boolean isAutoStopEnabled(Context context) {
