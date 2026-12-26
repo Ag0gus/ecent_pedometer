@@ -2,7 +2,7 @@
 
 Android-приложение на Java для подсчёта шагов и необязательной записи геолокации с минимальным расходом батареи.
 
-Публичный репозиторий: [github.com/Ag0gus/Shagometr](https://github.com/Ag0gus/Shagometr).
+Публичный репозиторий: [github.com/Ag0gus/ecent_pedometer](https://github.com/Ag0gus/ecent_pedometer).
 
 **Готовый файл:** [Шагометр.apk](Шагометр.apk) — подписанный release-APK, версия 1.3, `ru.shagometr.app`, minSdk 26 (Android 8.0+), targetSdk 34.
 
@@ -175,7 +175,7 @@ sdk.dir=C:/Android/Sdk
 Gradle Wrapper уже в репозитории, отдельно ставить Gradle не нужно:
 
 ```powershell
-git clone https://github.com/Ag0gus/Shagometr.git
+git clone https://github.com/Ag0gus/ecent_pedometer.git
 cd Shagometr
 .\gradlew.bat assembleDebug
 ```
