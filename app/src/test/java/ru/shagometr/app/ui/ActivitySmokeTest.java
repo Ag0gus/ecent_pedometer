@@ -6,6 +6,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.content.Intent;
+import android.os.SystemClock;
+import android.view.MotionEvent;
 
 import androidx.test.core.app.ApplicationProvider;
 
@@ -14,6 +17,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.SQLiteMode;
@@ -39,6 +43,8 @@ public class ActivitySmokeTest {
         assertNotNull(activity.findViewById(R.id.swLocation));
         assertNotNull(activity.findViewById(R.id.ddInterval));
         assertNotNull(activity.findViewById(R.id.tvStepsToday));
+        assertNotNull(activity.findViewById(R.id.tvStatsSwipeHint));
+        assertNotNull(activity.findViewById(R.id.btnSettings));
         assertTrue(activity.findViewById(R.id.swTracking) instanceof com.google.android.material.materialswitch.MaterialSwitch);
         com.google.android.material.textfield.MaterialAutoCompleteTextView dd =
                 activity.findViewById(R.id.ddInterval);
@@ -48,6 +54,34 @@ public class ActivitySmokeTest {
         assertEquals("5 минут", dd.getAdapter().getItem(1));
         assertEquals("10 минут", dd.getAdapter().getItem(2));
         assertEquals("30 минут", dd.getAdapter().getItem(6));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void swipeLeftOnMainOpensStatistics() {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity activity = controller.get();
+        float width = activity.getResources().getDisplayMetrics().widthPixels;
+        float height = activity.getResources().getDisplayMetrics().heightPixels;
+        long time = SystemClock.uptimeMillis();
+        float startX = width * 0.85f;
+        float endX = width * 0.2f;
+        float y = height * 0.55f;
+        MotionEvent down = MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, startX, y, 0);
+        MotionEvent move = MotionEvent.obtain(time, time + 60, MotionEvent.ACTION_MOVE,
+                (startX + endX) / 2f, y + 1f, 0);
+        MotionEvent up = MotionEvent.obtain(time, time + 120, MotionEvent.ACTION_UP,
+                endX, y + 3f, 0);
+        activity.dispatchTouchEvent(down);
+        activity.dispatchTouchEvent(move);
+        activity.dispatchTouchEvent(up);
+        Intent started = Shadows.shadowOf(activity).getNextStartedActivity();
+        assertNotNull(started);
+        assertNotNull(started.getComponent());
+        assertEquals(StatsActivity.class.getName(), started.getComponent().getClassName());
+        down.recycle();
+        move.recycle();
+        up.recycle();
         controller.pause().stop().destroy();
     }
 

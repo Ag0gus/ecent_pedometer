@@ -9,7 +9,9 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.widget.Toast;
 import android.widget.RadioGroup;
 
@@ -55,8 +57,8 @@ public class MainActivity extends AppCompatActivity {
     private MaterialRadioButton rbBalanced;
     private MaterialRadioButton rbPrecise;
     private MaterialAutoCompleteTextView ddInterval;
-    private MaterialButton btnStats;
     private MaterialButton btnSettings;
+    private SwipeLeftDetector swipeLeftDetector;
     private MaterialCardView cardToday;
     private LinearProgressIndicator progressGoal;
     private android.widget.TextView tvTodayDate;
@@ -102,6 +104,9 @@ public class MainActivity extends AppCompatActivity {
         setupIntervalDropdown();
         registerPermissionLaunchers();
         setupListeners();
+        swipeLeftDetector = new SwipeLeftDetector(
+                ViewConfiguration.get(this).getScaledTouchSlop(),
+                72f * getResources().getDisplayMetrics().density);
 
         SensorManager sm = (SensorManager) getSystemService(SENSOR_SERVICE);
         stepSensorAvailable = sm != null && (sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
@@ -116,7 +121,6 @@ public class MainActivity extends AppCompatActivity {
         rbBalanced = findViewById(R.id.rbBalanced);
         rbPrecise = findViewById(R.id.rbPrecise);
         ddInterval = findViewById(R.id.ddInterval);
-        btnStats = findViewById(R.id.btnStats);
         btnSettings = findViewById(R.id.btnSettings);
         cardToday = findViewById(R.id.cardToday);
         progressGoal = findViewById(R.id.progressGoal);
@@ -247,8 +251,42 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        btnStats.setOnClickListener(v -> startActivity(new Intent(this, StatsActivity.class)));
         btnSettings.setOnClickListener(v -> startActivity(new Intent(this, SettingsActivity.class)));
+    }
+
+    /**
+     * Свайп справа налево в любом месте главного экрана открывает статистику.
+     * События не поглощаются: прокрутка, переключатели и выпадающий список работают как раньше.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        boolean openStats = false;
+        if (swipeLeftDetector != null) {
+            switch (ev.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    swipeLeftDetector.onDown(ev.getX(), ev.getY());
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    swipeLeftDetector.onMove(ev.getX(), ev.getY());
+                    break;
+                case MotionEvent.ACTION_POINTER_DOWN:
+                    swipeLeftDetector.cancel();
+                    break;
+                case MotionEvent.ACTION_UP:
+                    openStats = swipeLeftDetector.onUp(ev.getX(), ev.getY());
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    swipeLeftDetector.cancel();
+                    break;
+                default:
+                    break;
+            }
+        }
+        boolean handled = super.dispatchTouchEvent(ev);
+        if (openStats) {
+            startActivity(new Intent(this, StatsActivity.class));
+        }
+        return handled;
     }
 
     // ---------------------------------------------------------------------

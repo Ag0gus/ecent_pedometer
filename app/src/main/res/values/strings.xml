@@ -47,7 +47,7 @@
     <string name="autostop_warning">Геолокация остановлена автоматически: заряд %1$d%% не выше порога %2$d%%. Зарядите телефон и включите геолокацию снова.</string>
     <string name="location_note_coarse">Выдано только примерное местоположение — точки будут менее точными.</string>
     <string name="location_note_no_gms">Сервисы Google Play недоступны — геолокация не может работать.</string>
-    <string name="btn_stats">Статистика</string>
+    <string name="stats_swipe_hint">Статистика — свайп влево</string>
     <string name="btn_settings">Настройки</string>
     <string name="privacy_footer">Данные хранятся только на этом телефоне.</string>
 
@@ -159,7 +159,7 @@
     <string name="export_error">Не удалось сохранить файл: %1$s</string>
 
     <string name="about_title">О приложении</string>
-    <string name="about_text">Шагометр 1.4\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
+    <string name="about_text">Шагометр 1.5\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
 
     <string name="widget_label">Шагометр</string>
     <string name="widget_refresh">Обновить</string>
