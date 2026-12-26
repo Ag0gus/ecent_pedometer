@@ -39,6 +39,7 @@ import java.util.Arrays;
 import ru.shagometr.app.R;
 import ru.shagometr.app.Settings;
 import ru.shagometr.app.data.AppDatabase;
+import ru.shagometr.app.util.Formatters;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w393dp-h891dp-440dpi")
@@ -104,8 +105,7 @@ public class WidgetUpdaterTest {
         View view = remoteViews.apply(context, parent);
         assertNotNull(view);
         assertEquals("977", ((TextView) view.findViewById(R.id.tvWidgetSteps)).getText().toString());
-        assertEquals("Цель: 500 шагов", ((TextView) view.findViewById(R.id.tvWidgetGoal)).getText().toString());
-        assertEquals("Цель достигнута", ((TextView) view.findViewById(R.id.tvWidgetGoalRemaining)).getText().toString());
+        assertEquals("Цель 500 достигнута", ((TextView) view.findViewById(R.id.tvWidgetGoal)).getText().toString());
         assertEquals("50", ((TextView) view.findViewById(R.id.tvWidgetHour)).getText().toString());
         assertEquals("827", ((TextView) view.findViewById(R.id.tvWidgetThreeHours)).getText().toString());
         assertEquals("977", ((TextView) view.findViewById(R.id.tvWidgetWeek)).getText().toString());
@@ -122,15 +122,20 @@ public class WidgetUpdaterTest {
         WidgetUpdater.WidgetSnapshot s = WidgetUpdater.buildSnapshot(context, now);
         RemoteViews remoteViews = WidgetUpdater.buildRemoteViews(context, s, now);
         View view = remoteViews.apply(context, new FrameLayout(context));
-        assertEquals("Осталось: 23", ((TextView) view.findViewById(R.id.tvWidgetGoalRemaining)).getText().toString());
+        assertEquals("Цель " + Formatters.formatSteps(1000) + " · осталось 23",
+                ((TextView) view.findViewById(R.id.tvWidgetGoal)).getText().toString());
+        View compactView = WidgetUpdater.buildRemoteViews(context, s, now, true)
+                .apply(context, new FrameLayout(context));
+        assertEquals("Осталось: 23",
+                ((TextView) compactView.findViewById(R.id.tvWidgetGoal)).getText().toString());
     }
 
     @Test
     public void chartRendererDrawsBitmapWithContent() {
-        Bitmap bitmap = WidgetChartRenderer.renderLineChart(context,
-                Arrays.asList(0L, 40L, 80L, 0L, 120L, 60L, 0L), 300, 600);
-        assertEquals(300, bitmap.getWidth());
-        assertEquals(600, bitmap.getHeight());
+        Bitmap bitmap = WidgetChartRenderer.renderHourlyBars(context,
+                Arrays.asList(0L, 40L, 80L, 0L, 120L, 60L, 0L), 720, 240);
+        assertEquals(720, bitmap.getWidth());
+        assertEquals(240, bitmap.getHeight());
         int nonTransparent = 0;
         for (int y = 0; y < bitmap.getHeight(); y += 10) {
             for (int x = 0; x < bitmap.getWidth(); x += 10) {
@@ -169,8 +174,8 @@ public class WidgetUpdaterTest {
         FrameLayout parent = new FrameLayout(context);
         View view = remoteViews.apply(context, parent);
         float density = context.getResources().getDisplayMetrics().density;
-        int widthPx = Math.round(150f * density);
-        int heightPx = Math.round(670f * density);
+        int widthPx = Math.round(670f * density);
+        int heightPx = Math.round(110f * density);
         view.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(heightPx, View.MeasureSpec.EXACTLY));
         view.layout(0, 0, widthPx, heightPx);
@@ -178,7 +183,7 @@ public class WidgetUpdaterTest {
         view.draw(new Canvas(bitmap));
         File dir = new File("../docs/screenshots");
         dir.mkdirs();
-        try (FileOutputStream out = new FileOutputStream(new File(dir, "widget_2x10.png"))) {
+        try (FileOutputStream out = new FileOutputStream(new File(dir, "widget_10x2.png"))) {
             bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
         }
         Shadows.shadowOf(Looper.getMainLooper()).idle();

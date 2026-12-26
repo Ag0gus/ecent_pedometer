@@ -159,7 +159,7 @@
     <string name="export_error">Не удалось сохранить файл: %1$s</string>
 
     <string name="about_title">О приложении</string>
-    <string name="about_text">Шагометр 1.3\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
+    <string name="about_text">Шагометр 1.4\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
 
     <string name="widget_label">Шагометр</string>
     <string name="widget_refresh">Обновить</string>
@@ -168,8 +168,10 @@
     <string name="widget_goal">Цель: %1$s шагов</string>
     <string name="widget_remaining">Осталось: %1$s</string>
     <string name="widget_goal_reached">Цель достигнута</string>
+    <string name="widget_goal_line">Цель %1$s · осталось %2$s</string>
+    <string name="widget_goal_line_reached">Цель %1$s достигнута</string>
     <string name="widget_chart_title">ШАГИ ПО ЧАСАМ</string>
-    <string name="widget_avg_per_min">Среднее/мин</string>
+    <string name="widget_avg_per_min">Ср/мин</string>
     <string name="widget_period_hour">За час</string>
     <string name="widget_period_three_hours">За 3 часа</string>
     <string name="widget_period_week">За неделю</string>
@@ -178,8 +180,8 @@
     <string name="widget_updated">Обновлено в %1$s</string>
     <string name="widget_open_hint">Нажмите, чтобы открыть</string>
     <string name="widget_settings_title">Виджет на главный экран</string>
-    <string name="widget_settings_desc">Виджет 2×10: шаги сегодня, цель, график по часам и итоги за час, 3 часа, неделю, месяц и год.</string>
-    <string name="widget_add_button">Добавить виджет 2×10</string>
+    <string name="widget_settings_desc">Виджет 10×2: шаги сегодня, цель, график по часам и итоги за час, 3 часа, неделю, месяц и год.</string>
+    <string name="widget_add_button">Добавить виджет 10×2</string>
     <string name="widget_add_unavailable">Не удалось открыть системное предложение. Удерживайте палец на главном экране → «Виджеты» → «Шагометр».</string>
     <string name="widget_add_error">Лаунчер не поддерживает автоматическое добавление. Добавьте виджет через меню «Виджеты» на главном экране.</string>
 </resources>

@@ -34,8 +34,8 @@ import ru.shagometr.app.util.Formatters;
  */
 public final class WidgetUpdater {
     private static final String TAG = "WidgetUpdater";
-    private static final int CHART_WIDTH = 300;
-    private static final int CHART_HEIGHT = 600;
+    private static final int CHART_WIDTH = 720;
+    private static final int CHART_HEIGHT = 240;
 
     private static final ExecutorService EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "shagometr-widget");
@@ -89,8 +89,16 @@ public final class WidgetUpdater {
         }
         ZonedDateTime now = ZonedDateTime.now();
         WidgetSnapshot snapshot = buildSnapshot(app, now);
-        RemoteViews views = buildRemoteViews(app, snapshot, now);
         for (int id : ids) {
+            int widthDp = 0;
+            try {
+                widthDp = manager.getAppWidgetOptions(id)
+                        .getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            } catch (RuntimeException ignored) {
+                // Если лаунчер не отдал размеры, используем полную вёрстку.
+            }
+            boolean compact = widthDp > 0 && widthDp < 480;
+            RemoteViews views = buildRemoteViews(app, snapshot, now, compact);
             manager.updateAppWidget(id, views);
         }
     }
@@ -109,19 +117,29 @@ public final class WidgetUpdater {
     }
 
     static RemoteViews buildRemoteViews(Context context, WidgetSnapshot snapshot, ZonedDateTime now) {
+        return buildRemoteViews(context, snapshot, now, false);
+    }
+
+    /**
+     * @param compact true для узкой раскладки, когда лаунчер ужимает 10-колоночный
+     *                виджет до 5 колонок: часть подписей сокращается, чтобы не обрезалась.
+     */
+    static RemoteViews buildRemoteViews(Context context, WidgetSnapshot snapshot, ZonedDateTime now,
+                                        boolean compact) {
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_shagometr);
-        views.setTextViewText(R.id.tvWidgetDate, context.getString(R.string.widget_today_date,
-                Formatters.dayMonth(snapshot.date)));
         views.setTextViewText(R.id.tvWidgetSteps, Formatters.formatSteps(snapshot.todaySteps));
-        views.setTextViewText(R.id.tvWidgetGoal, context.getString(R.string.widget_goal,
-                Formatters.formatSteps(snapshot.goalSteps)));
         if (snapshot.goalSteps > 0 && snapshot.todaySteps >= snapshot.goalSteps) {
-            views.setTextViewText(R.id.tvWidgetGoalRemaining, context.getString(R.string.widget_goal_reached));
+            views.setTextViewText(R.id.tvWidgetGoal, compact
+                    ? context.getString(R.string.widget_goal_reached)
+                    : context.getString(R.string.widget_goal_line_reached,
+                    Formatters.formatSteps(snapshot.goalSteps)));
             views.setProgressBar(R.id.pbWidgetGoal, 100, 100, false);
         } else {
             long remaining = Math.max(0L, snapshot.goalSteps - snapshot.todaySteps);
-            views.setTextViewText(R.id.tvWidgetGoalRemaining, context.getString(R.string.widget_remaining,
-                    Formatters.formatSteps(remaining)));
+            views.setTextViewText(R.id.tvWidgetGoal, compact
+                    ? context.getString(R.string.widget_remaining, Formatters.formatSteps(remaining))
+                    : context.getString(R.string.widget_goal_line,
+                    Formatters.formatSteps(snapshot.goalSteps), Formatters.formatSteps(remaining)));
             int percent = snapshot.goalSteps > 0
                     ? (int) Math.min(100, Math.round(snapshot.todaySteps * 100.0 / snapshot.goalSteps)) : 0;
             views.setProgressBar(R.id.pbWidgetGoal, 100, percent, false);
@@ -132,9 +150,6 @@ public final class WidgetUpdater {
         views.setTextViewText(R.id.tvWidgetWeek, Formatters.formatSteps(snapshot.weekSteps));
         views.setTextViewText(R.id.tvWidgetMonth, Formatters.formatSteps(snapshot.monthSteps));
         views.setTextViewText(R.id.tvWidgetYear, Formatters.formatSteps(snapshot.yearSteps));
-        views.setTextViewText(R.id.tvWidgetUpdated, context.getString(R.string.widget_updated,
-                Formatters.time(now.toLocalTime())));
-
         Bitmap chart = WidgetChartRenderer.renderHourlyBars(context, snapshot.chartValues,
                 CHART_WIDTH, CHART_HEIGHT);
         views.setImageViewBitmap(R.id.ivWidgetChart, chart);
