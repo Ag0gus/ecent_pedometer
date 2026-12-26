@@ -1,0 +1,91 @@
+plugins {
+    id 'com.android.application'
+}
+
+def keystorePropertiesFile = rootProject.file("keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+}
+def releaseKeystoreFile = rootProject.file(
+        keystoreProperties.getProperty("storeFile", "keystore/shagometr-release.jks"))
+// В публичном репозитории ключ не хранится. Без keystore.properties release-сборка
+// остаётся неподписанной; для своей подписи создайте ключ и keystore.properties.
+def hasReleaseKeystore = keystorePropertiesFile.exists() && releaseKeystoreFile.exists()
+
+android {
+    namespace 'ru.shagometr.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "ru.shagometr.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+        resourceConfigurations += ["ru"]
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKeystore) {
+                storeFile releaseKeystoreFile
+                storePassword keystoreProperties.getProperty("storePassword", "")
+                keyAlias keystoreProperties.getProperty("keyAlias", "shagometr")
+                keyPassword keystoreProperties.getProperty("keyPassword", "")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            if (hasReleaseKeystore) {
+                signingConfig signingConfigs.release
+            }
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+        unitTests.includeAndroidResources = true
+        unitTests.all {
+            // В рабочей копии с локальным .tools Robolectric работает офлайн из уже
+            // скачанных jar. В обычном клоне каталога .tools нет — тогда Robolectric
+            // сам скачает нужные android-all при первом запуске тестов.
+            def robolectricDeps = rootProject.file('.tools/robolectric-deps')
+            if (robolectricDeps.exists()) {
+                systemProperty 'user.home', rootProject.file('.tools/robo-home').absolutePath
+                systemProperty 'java.io.tmpdir', rootProject.file('.tools/robo-tmp').absolutePath
+                systemProperty 'robolectric.offline', 'true'
+                systemProperty 'robolectric.dependency.dir', robolectricDeps.absolutePath
+            }
+            testLogging {
+                events "failed"
+                exceptionFormat "short"
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.core:core:1.15.0'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'com.google.android.gms:play-services-location:21.3.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+    testImplementation 'androidx.test:core:1.6.1'
+}

@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Шагометр</string>
+    <string name="channel_name">Отслеживание</string>
+    <string name="channel_description">Уведомление о работе «Шагометра»</string>
+    <string name="navigate_back">Назад</string>
+
+    <string name="period_hour">Час</string>
+    <string name="period_day">День</string>
+    <string name="period_week">Неделя</string>
+    <string name="period_month">Месяц</string>
+    <string name="period_year">Год</string>
+    <string name="period_custom">Период</string>
+
+    <string name="mode_economy_title">Примерная</string>
+    <string name="mode_economy_desc">Сеть и Wi‑Fi, погрешность обычно от сотни метров. Самый экономный расход батареи.</string>
+    <string name="mode_balanced_title">Баланс</string>
+    <string name="mode_balanced_desc">Сеть и Wi‑Fi, при необходимости GPS. Погрешность — десятки метров, умеренный расход.</string>
+    <string name="mode_precise_title">Точная (GPS)</string>
+    <string name="mode_precise_desc">GPS на каждом замере. Погрешность — единицы–десятки метров, максимальный расход.</string>
+
+    <string name="today_steps_label">ШАГИ СЕГОДНЯ</string>
+    <string name="date_today">Сегодня, %1$s</string>
+    <string name="goal_remaining">Цель %1$s · осталось %2$s</string>
+    <string name="goal_achieved">Цель %1$s шагов достигнута</string>
+    <string name="avg_minute_today">Среднее: %1$s шагов/мин</string>
+    <string name="tracking_title">Отслеживание</string>
+    <string name="tracking_off">Выключено</string>
+    <string name="tracking_running">Идёт подсчёт шагов · запись раз в минуту</string>
+    <string name="tracking_starting">Запуск отслеживания…</string>
+    <string name="tracking_no_sensor">Датчик шагов не найден на устройстве</string>
+    <string name="location_title">Геолокация</string>
+    <string name="location_status_off">Выключена</string>
+    <string name="location_status_on">Включена · %1$d мин · %2$s</string>
+    <string name="location_status_paused">Включится вместе с отслеживанием</string>
+    <string name="location_status_autostopped">Остановлена из-за низкого заряда</string>
+    <string name="location_status_unavailable">Доступна после запуска отслеживания</string>
+    <string name="accuracy_title">Точность геолокации</string>
+    <string name="interval_hint">Интервал записи геолокации</string>
+    <string name="battery_impact_fmt">Оценка расхода батареи: %1$s.\nИнтервал: %2$s. Чем чаще замеры и точнее режим, тем выше расход: GPS расходует больше, чем сеть и Wi‑Fi. Оценка ориентировочная и зависит от телефона и условий приёма.</string>
+    <string name="battery_level_low">низкий</string>
+    <string name="battery_level_medium">средний</string>
+    <string name="battery_level_high">высокий</string>
+    <string name="autostop_info_on">Авто-стоп геолокации: при заряде %1$d%% и ниже, если телефон не заряжается.</string>
+    <string name="autostop_info_off">Авто-стоп геолокации выключен — изменить можно в «Настройках».</string>
+    <string name="autostop_warning">Геолокация остановлена автоматически: заряд %1$d%% не выше порога %2$d%%. Зарядите телефон и включите геолокацию снова.</string>
+    <string name="location_note_coarse">Выдано только примерное местоположение — точки будут менее точными.</string>
+    <string name="location_note_no_gms">Сервисы Google Play недоступны — геолокация не может работать.</string>
+    <string name="btn_stats">Статистика</string>
+    <string name="btn_settings">Настройки</string>
+    <string name="privacy_footer">Данные хранятся только на этом телефоне.</string>
+
+    <string name="toast_activity_denied">Без разрешения «Двигательная активность» подсчёт шагов невозможен.</string>
+    <string name="toast_location_denied">Без разрешения на местоположение геолокация недоступна.</string>
+    <string name="toast_battery_guard">Геолокация не включена: заряд %1$d%% не выше порога %2$d%%, телефон не заряжается. Порог можно изменить в настройках.</string>
+    <string name="toast_no_gms">Сервисы Google Play недоступны — геолокация не может работать.</string>
+    <string name="permission_dialog_title">Нужно разрешение</string>
+    <string name="permission_dialog_activity">Разрешите доступ к «Двигательной активности» в настройках приложения — без него счётчик шагов не работает.</string>
+    <string name="permission_dialog_location">Разрешите доступ к местоположению в настройках приложения — иначе геолокация работать не будет.</string>
+    <string name="permission_dialog_notification">Разрешите уведомления для «Шагометра» в настройках приложения.</string>
+    <string name="dialog_open_settings">Открыть настройки</string>
+    <string name="dialog_cancel">Отмена</string>
+    <string name="dialog_save">Сохранить</string>
+
+    <string name="stats_title">Статистика</string>
+    <string name="stats_total_label">ВСЕГО ШАГОВ</string>
+    <string name="stats_avg_minute">Среднее: %1$s шагов/мин</string>
+    <string name="chart_title_hour">По минутам</string>
+    <string name="chart_title_day">По часам</string>
+    <string name="chart_title_week">По дням недели</string>
+    <string name="chart_title_month">По дням месяца</string>
+    <string name="chart_title_year">По месяцам</string>
+    <string name="chart_title_custom">Динамика</string>
+    <string name="stats_chart_empty">Пока нет данных за этот период</string>
+    <string name="stats_avg_day">Среднее в день</string>
+    <string name="stats_best_day">Лучший день</string>
+    <string name="stats_max_minute">Максимум за минуту</string>
+    <string name="stats_recorded_time">Учтено времени</string>
+    <string name="stats_days_with_data">Дней с данными</string>
+    <string name="stats_goal_days">Дней с достигнутой целью</string>
+    <string name="stats_days_value">%1$d из %2$d</string>
+    <string name="stats_minutes_value">%1$s мин</string>
+    <string name="stats_best_day_value">%1$s · %2$s</string>
+    <string name="stats_change_period">Изменить период</string>
+    <string name="stats_footer">Среднее шагов в минуту считается за время, когда отслеживание было включено.</string>
+    <string name="date_picker_title">Выберите период</string>
+    <string name="date_picker_ok">Готово</string>
+    <string name="date_picker_cancel">Отмена</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="goal_title">Цель по шагам</string>
+    <string name="goal_value">%1$s шагов в день</string>
+    <string name="goal_dialog_title">Цель по шагам</string>
+    <string name="goal_dialog_helper">Сколько шагов в день вы хотите проходить. От 1 до 1 000 000.</string>
+    <string name="goal_dialog_hint">Шагов в день</string>
+    <string name="goal_saved">Цель сохранена</string>
+    <string name="goal_invalid">Введите целое число от 1 до 1 000 000</string>
+
+    <string name="retention_title">Срок хранения сырых данных</string>
+    <string name="retention_note">Сырые данные — поминутные записи шагов и GPS-точки. После истечения срока они удаляются, дневные итоги остаются навсегда.</string>
+    <string name="retention_forever">Бессрочно</string>
+    <string name="retention_dialog_title">Срок хранения сырых данных</string>
+    <string name="retention_dialog_helper">От 1 до 3650 дней. Старые поминутные записи и GPS-точки будут удалены; дневные итоги останутся.</string>
+    <string name="retention_forever_checkbox">Хранить бессрочно</string>
+    <string name="retention_hint">Дней</string>
+    <string name="retention_invalid">Введите целое число от 1 до 3650 или выберите «Хранить бессрочно»</string>
+    <string name="retention_deleted">Удалено старых поминутных записей: %1$d, GPS-точек: %2$d</string>
+    <string name="retention_saved">Срок хранения сохранён</string>
+    <string name="retention_saved_forever">Бессрочное хранение включено</string>
+    <string name="storage_calculating">Подсчёт размера базы…</string>
+    <string name="storage_summary">Размер базы: %1$s\nПоминутных записей: %2$s · GPS-точек: %3$s · дневных итогов: %4$s\nСамые старые сырые данные: %5$s</string>
+    <string name="storage_oldest_none">нет</string>
+
+    <string name="notification_title">Постоянное уведомление</string>
+    <string name="notification_desc">Показывает, что идёт запись шагов, и статус геолокации. На Android 13+ его можно скрыть, отключив уведомления приложения в системных настройках; подсчёт при этом продолжится.</string>
+    <string name="notification_hide_dialog_title">Скрыть уведомление?</string>
+    <string name="notification_hide_dialog_message">На Android 13+ постоянное уведомление можно скрыть, только отключив уведомления для приложения в системных настройках. Открыть настройки уведомлений?</string>
+
+    <string name="battery_section_title">Батарея и геолокация</string>
+    <string name="autostop_switch_title">Останавливать геолокацию при низком заряде</string>
+    <string name="autostop_switch_desc">Если заряд опустится до порога или ниже и телефон не заряжается, геолокация выключится. Подсчёт шагов продолжится.</string>
+    <string name="threshold_title">Порог заряда</string>
+    <string name="threshold_value">%1$d%%</string>
+    <string name="threshold_dialog_title">Порог заряда для авто-стопа</string>
+    <string name="threshold_dialog_helper">От 5 до 50 процентов. Геолокация выключится при заряде этого значения или ниже, если телефон не заряжается.</string>
+    <string name="threshold_hint">Проценты</string>
+    <string name="threshold_saved">Порог сохранён</string>
+    <string name="threshold_invalid">Введите целое число от 5 до 50</string>
+
+    <string name="reliability_title">Надёжность на Xiaomi / Poco</string>
+    <string name="reliability_desc">MIUI и HyperOS могут останавливать фоновые приложения. Чтобы запись не прерывалась: отключите оптимизацию батареи, разрешите автозапуск и не выгружайте «Шагометр» из памяти.</string>
+    <string name="battery_optimization_on">Оптимизация батареи: включена</string>
+    <string name="battery_optimization_off">Оптимизация батареи: отключена</string>
+    <string name="battery_optimization_button">Настройки батареи</string>
+    <string name="autostart_button">Настройки автозапуска</string>
+    <string name="settings_unavailable">Не удалось открыть системные настройки</string>
+
+    <string name="export_title">Экспорт данных</string>
+    <string name="export_desc">Сохраните файл в память телефона или облако. CSV с шагами можно разобрать таблицей или программой, GPX с точками геолокации — открыть в OsmAnd.</string>
+    <string name="export_period_all">Всё время (в пределах срока хранения)</string>
+    <string name="export_period_today">Сегодня</string>
+    <string name="export_period_7">Последние 7 дней</string>
+    <string name="export_period_30">Последние 30 дней</string>
+    <string name="export_note">Экспортируются только сырые данные, которые ещё не удалены по сроку хранения.</string>
+    <string name="btn_export_csv">Экспорт шагов (CSV)</string>
+    <string name="btn_export_gpx">Экспорт маршрута (GPX)</string>
+    <string name="export_no_data">Нет данных за выбранный период</string>
+    <string name="export_saved">Файл сохранён</string>
+    <string name="export_error">Не удалось сохранить файл: %1$s</string>
+
+    <string name="about_title">О приложении</string>
+    <string name="about_text">Шагометр 1.0\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
+</resources>

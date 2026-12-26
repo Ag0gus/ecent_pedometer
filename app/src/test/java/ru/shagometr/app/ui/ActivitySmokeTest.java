@@ -1,0 +1,63 @@
+package ru.shagometr.app.ui;
+
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import android.content.Context;
+
+import androidx.test.core.app.ApplicationProvider;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.SQLiteMode;
+
+import ru.shagometr.app.R;
+
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+@SQLiteMode(SQLiteMode.Mode.NATIVE)
+public class ActivitySmokeTest {
+    @Before
+    public void clearPreferences() {
+        Context context = ApplicationProvider.getApplicationContext();
+        context.getSharedPreferences("shagometr_prefs", Context.MODE_PRIVATE).edit().clear().commit();
+    }
+
+    @Test
+    public void mainActivityInflatesAndBindsControls() {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        MainActivity activity = controller.get();
+        assertNotNull(activity.findViewById(R.id.swTracking));
+        assertNotNull(activity.findViewById(R.id.swLocation));
+        assertNotNull(activity.findViewById(R.id.ddInterval));
+        assertNotNull(activity.findViewById(R.id.tvStepsToday));
+        assertTrue(activity.findViewById(R.id.swTracking) instanceof com.google.android.material.materialswitch.MaterialSwitch);
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void statsActivityInflates() {
+        ActivityController<StatsActivity> controller = Robolectric.buildActivity(StatsActivity.class).setup();
+        StatsActivity activity = controller.get();
+        assertNotNull(activity.findViewById(R.id.chipGroup));
+        assertNotNull(activity.findViewById(R.id.chartView));
+        assertNotNull(activity.findViewById(R.id.tvTotal));
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void settingsActivityInflates() {
+        ActivityController<SettingsActivity> controller = Robolectric.buildActivity(SettingsActivity.class).setup();
+        SettingsActivity activity = controller.get();
+        assertNotNull(activity.findViewById(R.id.swNotification));
+        assertNotNull(activity.findViewById(R.id.swAutoStop));
+        assertNotNull(activity.findViewById(R.id.spExportPeriod));
+        assertNotNull(activity.findViewById(R.id.btnExportGpx));
+        controller.pause().stop().destroy();
+    }
+}

@@ -1,0 +1,12 @@
+.gradle/
+.tools/
+.idea/
+local.properties
+keystore.properties
+keystore/
+*.jks
+*.keystore
+.vscode/
+**/build/
+captures/
+*.iml
