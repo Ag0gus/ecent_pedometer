@@ -22,6 +22,7 @@ public final class Settings {
     public static final String KEY_GOAL_STEPS = "goal_steps";
     public static final String KEY_NOTIFICATION_ASKED = "notification_asked";
     public static final String KEY_LAST_CLEANUP_MS = "last_cleanup_ms";
+    public static final String KEY_LINE_CHART_MODE = "line_chart_mode";
 
     public static final int DEFAULT_GOAL_STEPS = 10_000;
     public static final int DEFAULT_LOCATION_INTERVAL_MIN = 5;
@@ -194,5 +195,17 @@ public final class Settings {
 
     public static void setLastCleanupMs(Context context, long value) {
         prefs(context).edit().putLong(KEY_LAST_CLEANUP_MS, value).apply();
+    }
+
+    /**
+     * Вид графиков статистики: true — линейный, false — столбчатый (как в версии 1.0).
+     * По умолчанию включён линейный вид с разрывами в интервалах без шагов.
+     */
+    public static boolean isLineChartMode(Context context) {
+        return prefs(context).getBoolean(KEY_LINE_CHART_MODE, true);
+    }
+
+    public static void setLineChartMode(Context context, boolean lineMode) {
+        prefs(context).edit().putBoolean(KEY_LINE_CHART_MODE, lineMode).apply();
     }
 }

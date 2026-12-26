@@ -1,6 +1,8 @@
 package ru.shagometr.app;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 
@@ -53,5 +55,14 @@ public class SettingsTest {
         assertEquals(30, Settings.normalizeLocationInterval(28));
         assertEquals(1, Settings.normalizeLocationInterval(-5));
         assertEquals(30, Settings.normalizeLocationInterval(999));
+    }
+
+    @Test
+    public void lineChartModeDefaultsOnAndPersists() {
+        assertTrue(Settings.isLineChartMode(context));
+        Settings.setLineChartMode(context, false);
+        assertFalse(Settings.isLineChartMode(context));
+        Settings.setLineChartMode(context, true);
+        assertTrue(Settings.isLineChartMode(context));
     }
 }

@@ -17,11 +17,13 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.datepicker.MaterialDatePicker;
+import com.google.android.material.materialswitch.MaterialSwitch;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
@@ -53,10 +55,13 @@ public class StatsActivity extends AppCompatActivity {
     private TextView tvTotal;
     private TextView tvAvgMinute;
     private TextView tvChartTitle;
+    private TextView tvChartStyle;
+    private MaterialSwitch swChartLine;
     private BarChartView chartView;
     private LineChartView lineChartView;
     private TextView tvChartEmpty;
     private TextView tvChartHint;
+    private TextView tvChartZoomHint;
     private LinearLayout detailsContainer;
 
     private PeriodType currentType = PeriodType.DAY;
@@ -66,6 +71,9 @@ public class StatsActivity extends AppCompatActivity {
     private boolean suppressChipListener = false;
     private boolean loading = false;
     private boolean reloadPending = false;
+    private boolean updatingUi = false;
+    private StatsSnapshot lastSnapshot;
+    private static final int MAX_DAILY_BARS = 45;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +81,7 @@ public class StatsActivity extends AppCompatActivity {
         setContentView(R.layout.activity_stats);
         repository = new StatsRepository(this);
         bindViews();
+        updateChartStyleUi();
         toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         if (savedInstanceState != null) {
@@ -115,15 +124,28 @@ public class StatsActivity extends AppCompatActivity {
         tvTotal = findViewById(R.id.tvTotal);
         tvAvgMinute = findViewById(R.id.tvAvgMinute);
         tvChartTitle = findViewById(R.id.tvChartTitle);
+        tvChartStyle = findViewById(R.id.tvChartStyle);
+        swChartLine = findViewById(R.id.swChartLine);
         chartView = findViewById(R.id.chartView);
         lineChartView = findViewById(R.id.lineChartView);
         tvChartEmpty = findViewById(R.id.tvChartEmpty);
         tvChartHint = findViewById(R.id.tvChartHint);
+        tvChartZoomHint = findViewById(R.id.tvChartZoomHint);
         detailsContainer = findViewById(R.id.detailsContainer);
     }
 
     private void setupListeners() {
         btnChangePeriod.setOnClickListener(v -> openDateRangePicker(false));
+        swChartLine.setOnCheckedChangeListener((buttonView, isChecked) -> {
+            if (updatingUi) {
+                return;
+            }
+            Settings.setLineChartMode(this, isChecked);
+            updateChartStyleUi();
+            if (lastSnapshot != null) {
+                render(lastSnapshot);
+            }
+        });
         chipGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (suppressChipListener || checkedIds == null || checkedIds.isEmpty()) {
                 return;
@@ -297,22 +319,26 @@ public class StatsActivity extends AppCompatActivity {
         if (s.type != currentType) {
             return;
         }
+        lastSnapshot = s;
         tvRange.setText(s.rangeLabel);
         btnChangePeriod.setVisibility(s.type == PeriodType.CUSTOM ? View.VISIBLE : View.GONE);
         tvTotal.setText(Formatters.formatSteps(s.totalSteps));
         tvAvgMinute.setText(getString(R.string.stats_avg_minute, Formatters.oneDecimal(s.avgPerMinute)));
         tvChartTitle.setText(chartTitleRes(s.type));
+        updateChartStyleUi();
 
         boolean empty = s.totalSteps == 0 && s.recordedMs == 0;
         boolean rollingShort = s.type == PeriodType.HOUR || s.type == PeriodType.THREE_HOURS;
-        boolean lineMode = s.type == PeriodType.THREE_HOURS;
+        boolean lineMode = Settings.isLineChartMode(this);
         chartView.setVisibility(!empty && !lineMode ? View.VISIBLE : View.GONE);
         lineChartView.setVisibility(!empty && lineMode ? View.VISIBLE : View.GONE);
         tvChartEmpty.setVisibility(empty ? View.VISIBLE : View.GONE);
         tvChartHint.setVisibility(!empty && lineMode ? View.VISIBLE : View.GONE);
+        tvChartZoomHint.setVisibility(empty ? View.GONE : View.VISIBLE);
         if (!empty) {
             if (lineMode) {
                 lineChartView.setData(s.chartValues, s.chartLabels);
+                tvChartHint.setText(lineHintRes(s));
             } else {
                 chartView.setData(s.chartValues, s.chartLabels);
             }
@@ -363,6 +389,49 @@ public class StatsActivity extends AppCompatActivity {
             case DAY:
             default:
                 return R.string.chart_title_day;
+        }
+    }
+
+    /**
+     * Включает/выключает линейный вид и обновляет подпись рядом со свитчем.
+     * Слушатель свитча не срабатывает на программное обновление (updatingUi).
+     */
+    private void updateChartStyleUi() {
+        boolean lineMode = Settings.isLineChartMode(this);
+        updatingUi = true;
+        try {
+            if (swChartLine.isChecked() != lineMode) {
+                swChartLine.setChecked(lineMode);
+            }
+            tvChartStyle.setText(lineMode ? R.string.chart_style_line : R.string.chart_style_bars);
+            swChartLine.setContentDescription(getString(lineMode ? R.string.chart_style_line : R.string.chart_style_bars));
+        } finally {
+            updatingUi = false;
+        }
+    }
+
+    private int lineHintRes(StatsSnapshot s) {
+        switch (s.type) {
+            case HOUR:
+            case THREE_HOURS:
+                return R.string.three_hours_chart_hint;
+            case DAY:
+                return R.string.line_chart_hint_hour;
+            case YEAR:
+                return R.string.line_chart_hint_month;
+            case WEEK:
+            case MONTH:
+                return R.string.line_chart_hint_day;
+            case CUSTOM:
+            default:
+                long span = ChronoUnit.DAYS.between(s.fromDay, s.toDay) + 1;
+                if (span <= MAX_DAILY_BARS) {
+                    return R.string.line_chart_hint_day;
+                }
+                if (span <= 3 * 366L) {
+                    return R.string.line_chart_hint_month;
+                }
+                return R.string.line_chart_hint_year;
         }
     }
 

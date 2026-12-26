@@ -2,6 +2,7 @@ package ru.shagometr.app.ui;
 
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -18,6 +19,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.SQLiteMode;
 
 import ru.shagometr.app.R;
+import ru.shagometr.app.Settings;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
@@ -58,6 +60,15 @@ public class ActivitySmokeTest {
         assertNotNull(activity.findViewById(R.id.lineChartView));
         assertNotNull(activity.findViewById(R.id.chipThreeHours));
         assertNotNull(activity.findViewById(R.id.tvTotal));
+        assertNotNull(activity.findViewById(R.id.tvChartZoomHint));
+        com.google.android.material.materialswitch.MaterialSwitch swLine =
+                activity.findViewById(R.id.swChartLine);
+        assertNotNull(swLine);
+        assertTrue(swLine.isChecked());
+        assertEquals("Линия", ((android.widget.TextView) activity.findViewById(R.id.tvChartStyle)).getText().toString());
+        swLine.setChecked(false);
+        assertFalse(Settings.isLineChartMode(activity));
+        assertEquals("Столбцы", ((android.widget.TextView) activity.findViewById(R.id.tvChartStyle)).getText().toString());
         controller.pause().stop().destroy();
     }
 

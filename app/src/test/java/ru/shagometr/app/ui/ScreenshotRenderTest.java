@@ -127,7 +127,7 @@ public class ScreenshotRenderTest {
         idle(600);
         View decor = controller.get().getWindow().getDecorView();
         int width = 1080;
-        int height = 2000;
+        int height = 2200;
         decor.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
         decor.layout(0, 0, width, height);
@@ -188,6 +188,19 @@ public class ScreenshotRenderTest {
         group.check(R.id.chipThreeHours);
         idle(400);
         save(controller, "stats_3h.png", 0);
+        controller.pause().stop().destroy();
+    }
+
+    @Test
+    public void renderStatsThreeHoursBars() throws Exception {
+        seedThreeHourTrail();
+        Settings.setLineChartMode(context, false);
+        ActivityController<StatsActivity> controller = Robolectric.buildActivity(StatsActivity.class).setup();
+        StatsActivity activity = controller.get();
+        ChipGroup group = activity.findViewById(R.id.chipGroup);
+        group.check(R.id.chipThreeHours);
+        idle(400);
+        save(controller, "stats_3h_bars.png", 0);
         controller.pause().stop().destroy();
     }
 
