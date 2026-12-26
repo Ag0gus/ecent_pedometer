@@ -4,7 +4,9 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -73,6 +75,7 @@ public class StatsActivity extends AppCompatActivity {
     private boolean reloadPending = false;
     private boolean updatingUi = false;
     private StatsSnapshot lastSnapshot;
+    private SwipeRightDetector swipeRightDetector;
     private static final int MAX_DAILY_BARS = 45;
 
     @Override
@@ -107,6 +110,62 @@ public class StatsActivity extends AppCompatActivity {
         selectChipSilently(currentType);
         btnChangePeriod.setVisibility(currentType == PeriodType.CUSTOM ? View.VISIBLE : View.GONE);
         setupListeners();
+        swipeRightDetector = new SwipeRightDetector(
+                ViewConfiguration.get(this).getScaledTouchSlop(),
+                72f * getResources().getDisplayMetrics().density);
+    }
+
+    /**
+     * Свайп слева направо возвращает на главный экран. Жесты, начавшиеся на самом
+     * графике, остаются графику: там горизонтальное движение панорамирует данные.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        boolean goBack = false;
+        if (swipeRightDetector != null) {
+            switch (ev.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    if (isTouchOnVisibleChart(ev.getX(), ev.getY())) {
+                        swipeRightDetector.cancel();
+                    } else {
+                        swipeRightDetector.onDown(ev.getX(), ev.getY());
+                    }
+                    break;
+                case MotionEvent.ACTION_MOVE:
+                    swipeRightDetector.onMove(ev.getX(), ev.getY());
+                    break;
+                case MotionEvent.ACTION_POINTER_DOWN:
+                    swipeRightDetector.cancel();
+                    break;
+                case MotionEvent.ACTION_UP:
+                    goBack = swipeRightDetector.onUp(ev.getX(), ev.getY());
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    swipeRightDetector.cancel();
+                    break;
+                default:
+                    break;
+            }
+        }
+        boolean handled = super.dispatchTouchEvent(ev);
+        if (goBack) {
+            finish();
+        }
+        return handled;
+    }
+
+    private boolean isTouchOnVisibleChart(float x, float y) {
+        if (lineChartView.getVisibility() == View.VISIBLE && isPointInside(lineChartView, x, y)) {
+            return true;
+        }
+        return chartView.getVisibility() == View.VISIBLE && isPointInside(chartView, x, y);
+    }
+
+    private boolean isPointInside(View view, float x, float y) {
+        int[] location = new int[2];
+        view.getLocationInWindow(location);
+        return x >= location[0] && x <= location[0] + view.getWidth()
+                && y >= location[1] && y <= location[1] + view.getHeight();
     }
 
     private void bindViews() {

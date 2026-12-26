@@ -86,6 +86,31 @@ public class ActivitySmokeTest {
     }
 
     @Test
+    public void swipeRightOnStatisticsReturnsToMain() {
+        ActivityController<StatsActivity> controller = Robolectric.buildActivity(StatsActivity.class).setup();
+        StatsActivity activity = controller.get();
+        float width = activity.getResources().getDisplayMetrics().widthPixels;
+        float height = activity.getResources().getDisplayMetrics().heightPixels;
+        long time = SystemClock.uptimeMillis();
+        float y = Math.min(100f, height * 0.1f);
+        float startX = width * 0.35f;
+        float endX = width * 0.9f;
+        MotionEvent down = MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, startX, y, 0);
+        MotionEvent move = MotionEvent.obtain(time, time + 60, MotionEvent.ACTION_MOVE,
+                (startX + endX) / 2f, y + 1f, 0);
+        MotionEvent up = MotionEvent.obtain(time, time + 120, MotionEvent.ACTION_UP,
+                endX, y + 3f, 0);
+        activity.dispatchTouchEvent(down);
+        activity.dispatchTouchEvent(move);
+        activity.dispatchTouchEvent(up);
+        assertTrue(activity.isFinishing());
+        down.recycle();
+        move.recycle();
+        up.recycle();
+        controller.pause().stop().destroy();
+    }
+
+    @Test
     public void statsActivityInflates() {
         ActivityController<StatsActivity> controller = Robolectric.buildActivity(StatsActivity.class).setup();
         StatsActivity activity = controller.get();

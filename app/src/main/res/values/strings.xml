@@ -159,7 +159,7 @@
     <string name="export_error">Не удалось сохранить файл: %1$s</string>
 
     <string name="about_title">О приложении</string>
-    <string name="about_text">Шагометр 1.5\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
+    <string name="about_text">Шагометр 1.6\nДанные хранятся только на этом телефоне. Приложение не запрашивает доступ в интернет. Геолокация работает через сервисы Google Play.</string>
 
     <string name="widget_label">Шагометр</string>
     <string name="widget_refresh">Обновить</string>
